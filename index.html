@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6d4aff">
+  <meta name="description" content="Campus Connect: your student community to connect, collaborate, and grow.">
+  <title>Campus Connect — Your campus, connected</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Campus Connect home">
+      <span class="brand-mark" aria-hidden="true">C</span>
+      <span>campus<span class="brand-light">connect</span></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+      <a class="nav-link active" href="#home">Home</a>
+      <a class="nav-link hidden" id="dashboardNavLink" href="#studentDashboard">Dashboard</a>
+      <a class="nav-link" href="#community">Community</a>
+      <a class="nav-link" href="#projects">Projects</a>
+      <a class="nav-link" href="#resources">Resources</a>
+      <a class="nav-link" href="#events">Events</a>
+      <a class="nav-link" href="#alumni">Alumni</a>
+    </nav>
+    <div class="header-actions">
+      <button class="button button-quiet" data-open-auth="login">Log in</button>
+      <button class="button button-primary button-small" data-open-auth="register">Join Campus Connect <span aria-hidden="true">↗</span></button>
+      <div class="signed-in-menu hidden" id="signedInMenu">
+        <button class="profile-trigger" id="profileTrigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Open profile menu">
+          <span class="profile-avatar" id="signedInAvatar" aria-hidden="true"></span>
+          <span class="signed-in-name" id="signedInName" aria-hidden="true"></span>
+        </button>
+        <div class="profile-dropdown hidden" id="profileDropdown" aria-label="Profile menu">
+          <span class="profile-dropdown-name" id="profileDropdownName"></span>
+          <button id="logoutButton" type="button">Log out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-layout" id="pageLayout">
+      <aside class="dashboard-sidebar hidden" id="dashboardSidebar">
+        <p class="eyebrow">MY CAMPUS</p>
+        <nav aria-label="Student dashboard navigation">
+          <a class="dashboard-side-link" href="#studentDashboard"><span>⌂</span> My dashboard</a>
+          <a class="dashboard-side-link" href="#community"><span>◉</span> Community discussions</a>
+          <a class="dashboard-side-link" href="#projects"><span>✳</span> Project sharing</a>
+          <a class="dashboard-side-link" href="#resources"><span>▤</span> Study resources</a>
+          <a class="dashboard-side-link" href="#events"><span>◷</span> Upcoming events</a>
+          <a class="dashboard-side-link" href="#alumni"><span>↗</span> Alumni connect</a>
+        </nav>
+        <p class="dashboard-sidebar-note">A little more connected, every day.</p>
+      </aside>
+      <div class="page-content" id="pageContent">
+        <section class="student-dashboard hidden" id="studentDashboard" aria-labelledby="studentDashboardTitle">
+          <div class="student-dashboard-heading">
+            <div><p class="eyebrow">YOUR STUDENT DASHBOARD</p><h1 id="studentDashboardTitle">Welcome back, <span id="dashboardWelcomeName">Student</span>.</h1><p>Here’s what’s happening around your campus.</p></div>
+            <span class="dashboard-avatar" id="dashboardAvatar" aria-label="Your initials">CC</span>
+          </div>
+
+          <section class="dashboard-profile-card" aria-label="Student profile">
+            <div class="dashboard-profile-avatar" id="dashboardProfileAvatar" aria-hidden="true">CC</div>
+            <div class="dashboard-profile-main">
+              <h2 id="dashboardStudentName">Your profile</h2>
+              <p><span id="dashboardDepartment">Department</span><span class="profile-separator">·</span><span id="dashboardYear">Academic year</span></p>
+              <div class="dashboard-skills" id="dashboardSkills" aria-label="Your skills"></div>
+            </div>
+            <span class="profile-status"><i></i> STUDENT PROFILE</span>
+          </section>
+
+          <div class="dashboard-section-heading"><div><p class="eyebrow">YOUR CAMPUS AT A GLANCE</p><h2>Explore your community</h2></div></div>
+          <div class="dashboard-feature-grid">
+            <a class="dashboard-feature-card feature-community" href="#community"><span class="feature-icon">◉</span><span class="feature-card-copy"><strong>Community Discussions</strong><small>Join conversations and share ideas</small><b id="dashboardDiscussionCount">0 discussions</b></span><span class="feature-arrow">↗</span></a>
+            <a class="dashboard-feature-card feature-projects" href="#projects"><span class="feature-icon">✳</span><span class="feature-card-copy"><strong>Project Sharing</strong><small>Discover what students are building</small><b id="dashboardProjectCount">0 projects</b></span><span class="feature-arrow">↗</span></a>
+            <a class="dashboard-feature-card feature-resources" href="#resources"><span class="feature-icon">▤</span><span class="feature-card-copy"><strong>Study Resources</strong><small>Find notes and study materials</small><b id="dashboardResourceCount">0 resources</b></span><span class="feature-arrow">↗</span></a>
+            <a class="dashboard-feature-card feature-events" href="#events"><span class="feature-icon">◷</span><span class="feature-card-copy"><strong>Upcoming Events</strong><small>Find your next campus moment</small><b id="dashboardEventCount">0 events</b></span><span class="feature-arrow">↗</span></a>
+            <a class="dashboard-feature-card feature-alumni" href="#alumni"><span class="feature-icon">↗</span><span class="feature-card-copy"><strong>Alumni Connect</strong><small>Meet graduates ready to help</small><b id="dashboardAlumniCount">0 alumni profiles</b></span><span class="feature-arrow">↗</span></a>
+          </div>
+
+          <div class="dashboard-lower-grid">
+            <section class="dashboard-activity-card" aria-labelledby="dashboardActivityTitle">
+              <div class="dashboard-section-heading"><div><p class="eyebrow">FRESH FROM CAMPUS</p><h2 id="dashboardActivityTitle">Recent activity</h2></div><a href="#community">See community →</a></div>
+              <div class="dashboard-activity-list" id="dashboardActivity" aria-live="polite"></div>
+            </section>
+            <section class="dashboard-quick-card" aria-labelledby="dashboardQuickTitle">
+              <p class="eyebrow">MAKE SOMETHING HAPPEN</p><h2 id="dashboardQuickTitle">Quick actions</h2>
+              <button class="button button-primary quick-action-button" id="quickCreateDiscussion" type="button">＋ Create Discussion</button>
+              <button class="button button-outline quick-action-button" type="button" data-open-share="project">＋ Share Project</button>
+              <button class="button button-outline quick-action-button" type="button" data-open-share="note">＋ Upload Notes</button>
+            </section>
+          </div>
+        </section>
+
+    <section class="hero page-wrap" id="home">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR CAMPUS, ONE COMMUNITY</div>
+        <h1>Connect.<br>Collaborate.<br><span>Grow.</span></h1>
+        <p class="hero-description">The people, ideas, and opportunities that make college unforgettable — all in one place.</p>
+        <div class="hero-actions">
+          <button class="button button-primary" data-open-auth="register">Find your community <span aria-hidden="true">→</span></button>
+          <a class="button button-outline" href="#community"><span class="play-icon" aria-hidden="true">▷</span> Explore the campus</a>
+        </div>
+        <div class="social-proof">
+          <div class="avatar-stack" aria-hidden="true">
+            <span class="avatar avatar-a">AM</span><span class="avatar avatar-b">JK</span><span class="avatar avatar-c">SR</span><span class="avatar avatar-d">+</span>
+          </div>
+          <p><strong>2,400+</strong> students finding their people</p>
+        </div>
+      </div>
+      <div class="hero-art" aria-label="Illustration of students connecting on campus">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="hero-blob"></div>
+        <div class="hero-note note-top"><span class="note-icon">✦</span><span><strong>Big ideas start here</strong><small>Share what you're working on</small></span></div>
+        <div class="student-illustration">
+          <div class="student-backpack"></div>
+          <div class="student-body"></div>
+          <div class="student-neck"></div>
+          <div class="student-head"><span class="hair"></span><span class="face-smile"></span></div>
+          <div class="student-arm"></div>
+          <div class="student-laptop">CC</div>
+          <div class="plant plant-one"><i></i><i></i><i></i><b></b></div>
+          <div class="plant plant-two"><i></i><i></i><i></i><b></b></div>
+        </div>
+        <div class="hero-note note-bottom"><span class="note-icon note-icon-yellow">↗</span><span><strong>Your next chapter</strong><small>Could start with one hello</small></span></div>
+        <span class="sparkle sparkle-one">✳</span><span class="sparkle sparkle-two">✦</span><span class="sparkle sparkle-three">✧</span>
+      </div>
+      <div class="hero-bottom">
+        <span>MADE FOR STUDENT LIFE</span>
+        <div class="hero-tags"><span>Campus community</span><i></i><span>Made to collaborate</span><i></i><span>Built for your next big thing</span></div>
+      </div>
+    </section>
+
+    <section class="dashboard page-wrap" id="dashboard">
+      <div class="section-heading dashboard-heading">
+        <div><p class="eyebrow">YOUR CAMPUS AT A GLANCE</p><h2>A little more <span>connected.</span></h2></div>
+        <span class="live-pill"><i></i> LIVE COMMUNITY</span>
+      </div>
+      <div class="dashboard-grid">
+        <article class="welcome-card">
+          <div class="welcome-top"><span class="welcome-spark">✦</span><span class="welcome-label">YOUR STUDENT DASHBOARD</span></div>
+          <h3>Good things happen<br>when we <span>show up.</span></h3>
+          <p>Find your people, share what you're making, and make campus feel a little smaller.</p>
+          <button class="text-link" data-open-auth="register">Get started <span aria-hidden="true">→</span></button>
+          <div class="welcome-decoration">✳</div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon lavender-icon">☻</span><span class="stat-trend">↗ 12%</span>
+          <strong>2.4k</strong><span class="stat-label">students connected</span>
+          <div class="mini-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon peach-icon">✳</span><span class="stat-trend">THIS WEEK</span>
+          <strong>38</strong><span class="stat-label">new conversations</span>
+          <div class="conversation-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </article>
+        <article class="event-peek" id="eventPeek">
+          <div class="event-peek-top"><span class="stat-icon mint-icon">◷</span><span>UP NEXT</span><span class="event-date" id="eventPeekDate">SOON</span></div>
+          <h3 id="eventPeekTitle">Campus events</h3><p id="eventPeekVenue">Find your next campus moment.</p>
+          <a class="text-link" href="#events">See what's happening <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="community-section section-pad" id="community">
+      <div class="page-wrap">
+        <div class="section-heading">
+          <div><p class="eyebrow">BETTER TOGETHER</p><h2>Find your <span>people.</span></h2></div>
+          <p class="heading-aside">The best part of campus isn't a place. It's who you meet there.</p>
+        </div>
+        <div class="community-layout">
+          <div class="community-intro">
+            <span class="section-number">01 / COMMUNITY</span>
+            <h3>Your next great conversation is one click away.</h3>
+            <p>Ask a question, share a thought, or jump into the discussions everyone’s talking about.</p>
+            <button class="button button-dark" data-open-auth="register">Join the conversation <span aria-hidden="true">→</span></button>
+            <div class="community-illustration" aria-hidden="true"><span class="chat-bubble bubble-one">hey!</span><span class="chat-bubble bubble-two">👋</span><div class="conversation-people"><i></i><i></i><i></i></div><div class="conversation-table"></div></div>
+          </div>
+          <div class="discussion-panel" id="communityForum">
+            <div class="panel-top"><div><h3>Community discussion forum</h3><p>Questions, ideas, and help from your campus.</p></div><span class="online-count"><i></i> Student forum</span></div>
+            <div class="forum-controls">
+              <label class="sr-only" for="discussionSearch">Search discussions</label>
+              <input id="discussionSearch" class="section-search" type="search" placeholder="Search titles, descriptions, or authors...">
+              <label class="sr-only" for="discussionCategory">Filter discussions by category</label>
+              <select id="discussionCategory" class="section-select">
+                <option value="all">All categories</option>
+                <option>Java</option><option>Python</option><option>AI/ML</option>
+                <option>Web Development</option><option>Projects</option><option>General</option>
+              </select>
+            </div>
+            <div id="discussionStatus" class="inline-status" aria-live="polite"></div>
+            <div id="discussionList" class="discussion-list" aria-live="polite"></div>
+            <form id="postForm" class="forum-post-form">
+              <h4>Start a discussion</h4>
+              <label for="postTitle">Title</label>
+              <input id="postTitle" type="text" maxlength="100" placeholder="What would you like to discuss?" required>
+              <label for="postDescription">Description</label>
+              <textarea id="postDescription" rows="3" maxlength="1200" placeholder="Add context, details, or a question for your classmates..." required></textarea>
+              <label for="postCategory">Category</label>
+              <select id="postCategory" required>
+                <option value="">Choose a category</option>
+                <option>Java</option><option>Python</option><option>AI/ML</option>
+                <option>Web Development</option><option>Projects</option><option>General</option>
+              </select>
+              <button class="button button-primary" type="submit">Post discussion <span aria-hidden="true">↑</span></button>
+              <p class="forum-sign-in-note">Please log in to create a post, like, or comment.</p>
+            </form>
+            <div class="panel-footer"><span>Keep it kind. Keep it curious.</span><a href="#community">Latest discussions ↑</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="projects-section section-pad" id="projects">
+      <div class="page-wrap">
+        <div class="section-heading">
+          <div><p class="eyebrow">MADE ON CAMPUS</p><h2>Ideas are better <span>shared.</span></h2><p class="project-section-intro">Explore what students are building, or share a project of your own.</p></div>
+          <button class="button button-primary" type="button" data-open-share="project">＋ Share your project</button>
+        </div>
+        <div class="collection-controls">
+          <label class="sr-only" for="projectSearch">Search projects by title, department, or technology</label><input id="projectSearch" class="section-search" type="search" placeholder="Search projects, departments or technologies...">
+          <label class="sr-only" for="projectCategory">Filter projects by category</label><select id="projectCategory" class="section-select"><option value="all">All categories</option></select>
+          <label class="sr-only" for="projectDepartmentFilter">Filter projects by department</label><select id="projectDepartmentFilter" class="section-select"><option value="all">All departments</option></select>
+        </div>
+        <div class="project-grid" id="projectGrid" aria-live="polite">
+          <article class="project-card project-purple">
+            <div class="project-visual visual-orbit"><span class="orbit-sun"></span><span class="orbit-ring"></span><span class="orbit-caption">DESIGN / 2025</span></div>
+            <div class="project-meta"><span class="category-pill">PRODUCT DESIGN</span><button class="project-likes" type="button" aria-label="Like Study Spot">♡ 24</button></div>
+            <h3>Study Spot — find your focus</h3><p>A little tool to find the perfect study spot around campus.</p>
+            <div class="project-author"><span class="author-avatar author-1">ML</span><span><strong>Maya Lin</strong><small>Interaction Design, '26</small></span><button class="icon-button connect-button" aria-label="Connect with Maya Lin" data-person="Maya Lin">↗</button></div>
+          </article>
+          <article class="project-card project-peach">
+            <div class="project-visual visual-plant"><span class="plant-pot"></span><span class="plant-stem"></span><span class="plant-leaf leaf-a"></span><span class="plant-leaf leaf-b"></span><span class="plant-leaf leaf-c"></span><span class="visual-caption">GROWING TOGETHER</span></div>
+            <div class="project-meta"><span class="category-pill category-green">SUSTAINABILITY</span><button class="project-likes" type="button" aria-label="Like Little Green Campus">♡ 18</button></div>
+            <h3>Little Green Campus</h3><p>Helping student clubs turn unused spaces into community gardens.</p>
+            <div class="project-author"><span class="author-avatar author-2">JT</span><span><strong>Jordan Taylor</strong><small>Environmental Science, '27</small></span><button class="icon-button connect-button" aria-label="Connect with Jordan Taylor" data-person="Jordan Taylor">↗</button></div>
+          </article>
+          <article class="project-card project-yellow">
+            <div class="project-visual visual-sound"><span class="soundwave wave-one"></span><span class="soundwave wave-two"></span><span class="soundwave wave-three"></span><span class="soundwave wave-four"></span><span class="soundwave wave-five"></span><span class="soundwave wave-six"></span><span class="soundwave wave-seven"></span><span class="sound-label">CAMPUS<br>FM</span></div>
+            <div class="project-meta"><span class="category-pill category-yellow">COMMUNITY</span><button class="project-likes" type="button" aria-label="Like Campus FM">♡ 31</button></div>
+            <h3>Campus FM: your student sound</h3><p>Stories, sounds, and the songs getting us through the semester.</p>
+            <div class="project-author"><span class="author-avatar author-3">AS</span><span><strong>Alex Rivera</strong><small>Media Studies, '25</small></span><button class="icon-button connect-button" aria-label="Connect with Alex Rivera" data-person="Alex Rivera">↗</button></div>
+          </article>
+        </div>
+        <div id="projectEmpty" class="empty-state hidden">No projects match your search yet.</div>
+        <p class="project-sign-in-note">Project publishing, likes, and bookmarks are available to logged-in students.</p>
+      </div>
+    </section>
+
+    <section class="resources-section section-pad" id="resources">
+      <div class="page-wrap">
+        <div class="resource-page-heading">
+          <div class="resources-copy">
+            <p class="eyebrow">PASS IT ON</p><h2>Good notes.<br><span>Good karma.</span></h2>
+            <p>Share a useful lecture guide, a topic summary, or a set of slides with students who need them.</p>
+            <span class="resource-footnote">Files are saved in this browser’s IndexedDB. Resource details stay in localStorage.</span>
+          </div>
+          <button class="button button-primary resource-upload-button" type="button" data-open-share="note">＋ Upload study resource</button>
+        </div>
+        <div class="notes-board" id="notesBoard">
+          <div class="notes-board-heading"><div><span class="section-number">STUDENT-SHARED RESOURCES</span><h3>Notes & study resources</h3></div><span class="notes-count" id="notesCount">0 resources</span></div>
+          <div class="resource-controls">
+            <label class="sr-only" for="resourceSearch">Search resources by subject, topic, title, or department</label>
+            <input id="resourceSearch" class="section-search resource-search" type="search" placeholder="Search subject, topic, title, or department...">
+            <label class="sr-only" for="resourceDepartmentFilter">Filter by department</label><select id="resourceDepartmentFilter" class="section-select"><option value="all">All departments</option></select>
+            <label class="sr-only" for="resourceSemesterFilter">Filter by semester</label><select id="resourceSemesterFilter" class="section-select"><option value="all">All semesters</option></select>
+            <label class="sr-only" for="resourceFileTypeFilter">Filter by file type</label><select id="resourceFileTypeFilter" class="section-select">
+              <option value="all">All file types</option><option value="pdf">PDF</option><option value="doc">DOC</option>
+              <option value="docx">DOCX</option><option value="ppt">PPT</option><option value="pptx">PPTX</option><option value="reference">Reference</option>
+            </select>
+          </div>
+          <div id="resourceStatus" class="inline-status" aria-live="polite"></div>
+          <div class="resource-grid notes-list" id="notesList" aria-live="polite"></div>
+          <p class="notes-hint">Only upload materials you have permission to share. Maximum file size: 10 MB.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="events-section section-pad" id="events">
+      <div class="page-wrap">
+        <div class="section-heading">
+          <div><p class="eyebrow">SAVE YOU A SEAT</p><h2>Life beyond <span>the lecture hall.</span></h2></div>
+          <button class="button button-primary hidden" id="eventCreateButton" type="button">＋ Create event</button>
+        </div>
+        <p class="event-section-intro">Find your next campus moment, meet new people, and make something memorable.</p>
+        <div class="event-controls">
+          <label class="sr-only" for="eventSearch">Search events</label>
+          <input id="eventSearch" class="section-search" type="search" placeholder="Search events, venues, or organizers...">
+          <label class="sr-only" for="eventCategory">Filter events by category</label>
+          <select id="eventCategory" class="section-select">
+            <option value="all">All categories</option>
+            <option>Technical</option><option>Cultural</option><option>Workshops</option><option>Hackathons</option><option>Sports</option>
+          </select>
+        </div>
+        <p id="eventStatus" class="inline-status" aria-live="polite"></p>
+        <div class="events-grid" id="eventGrid" aria-live="polite"></div>
+        <p class="event-empty hidden" id="eventEmpty">No upcoming events match your search. Try another category or search term.</p>
+
+        <section class="my-registered-section" id="myRegisteredSection" aria-labelledby="myRegisteredTitle">
+          <div class="my-registered-heading"><div><p class="eyebrow">YOUR CAMPUS CALENDAR</p><h3 id="myRegisteredTitle">My registered events</h3></div></div>
+          <p class="my-registered-sign-in hidden" id="myRegisteredSignIn">Log in to see the events you’ve registered for.</p>
+          <div class="my-registered-list" id="myRegisteredEvents" aria-live="polite"></div>
+          <p class="my-registered-empty hidden" id="myRegisteredEmpty">You haven’t registered for any upcoming events yet.</p>
+        </section>
+        <p class="event-admin-note">Event management is available to approved demo administrators. Configure the administrator email allowlist in <code>app.js</code>.</p>
+      </div>
+    </section>
+
+    <section class="alumni-section section-pad" id="alumni" aria-labelledby="alumniTitle">
+      <div class="page-wrap">
+        <div class="alumni-heading">
+          <div><p class="eyebrow">YOUR PEOPLE, A FEW STEPS AHEAD</p><h2 id="alumniTitle">Today’s campus.<br><span>Tomorrow’s network.</span></h2><p>Meet graduates who remember what it’s like to be right where you are.</p></div>
+          <div class="alumni-heading-note"><span class="alumni-heading-icon" aria-hidden="true">✦</span><span><strong>Good people. Honest advice.</strong><small>Start with one thoughtful hello.</small></span></div>
+        </div>
+
+        <div class="alumni-controls" aria-label="Search and filter alumni">
+          <label class="sr-only" for="alumniSearch">Search alumni by name, company, role, department, or skill</label>
+          <input id="alumniSearch" class="section-search" type="search" placeholder="Search alumni, roles, companies, or skills...">
+          <label class="sr-only" for="alumniYearFilter">Filter alumni by graduation year</label>
+          <select id="alumniYearFilter" class="section-select"><option value="all">All graduation years</option></select>
+          <label class="sr-only" for="alumniDepartmentFilter">Filter alumni by department</label>
+          <select id="alumniDepartmentFilter" class="section-select"><option value="all">All departments</option></select>
+          <label class="sr-only" for="alumniCompanyFilter">Filter alumni by company</label>
+          <select id="alumniCompanyFilter" class="section-select"><option value="all">All companies</option></select>
+        </div>
+        <p id="alumniStatus" class="inline-status" aria-live="polite"></p>
+        <div class="alumni-grid" id="alumniGrid" aria-live="polite"></div>
+        <p class="alumni-empty hidden" id="alumniEmpty">No alumni match those filters. Try a different search.</p>
+
+        <section class="alumni-requests-panel" aria-labelledby="alumniRequestsTitle">
+          <div><p class="eyebrow">YOUR OUTREACH</p><h3 id="alumniRequestsTitle">Connection & mentorship requests</h3></div>
+          <p class="alumni-request-note" id="alumniRequestSignIn">Log in as a student to send requests and see their status.</p>
+          <div class="alumni-request-list" id="alumniRequestList" aria-live="polite"></div>
+          <p class="alumni-verified-note">Alumni accept or decline requests only after identity is verified by a trusted backend. This browser-only demo cannot verify alumni accounts, so it never offers students alumni controls.</p>
+        </section>
+
+        <section class="career-advice-section" aria-labelledby="careerAdviceTitle">
+          <div class="career-advice-heading"><div><p class="eyebrow">PASS IT ON</p><h3 id="careerAdviceTitle">Career advice & experiences</h3><p>Honest lessons, practical tips, and stories from the path so far.</p></div></div>
+          <form id="alumniAdviceForm" class="alumni-advice-form" novalidate>
+            <label class="sr-only" for="adviceTitle">Advice or experience title</label>
+            <input id="adviceTitle" type="text" maxlength="100" placeholder="Give your advice a short title..." required>
+            <label class="sr-only" for="adviceBody">Career advice or experience</label>
+            <textarea id="adviceBody" rows="3" maxlength="1000" placeholder="Share a useful lesson, interview tip, or career experience..." required></textarea>
+            <p class="form-message" id="adviceMessage" aria-live="polite"></p>
+            <button class="button button-primary" type="submit">Share your experience <span aria-hidden="true">↑</span></button>
+            <p class="alumni-advice-sign-in" id="adviceSignIn">Log in as a student to share a career tip or experience.</p>
+          </form>
+          <div class="career-advice-list" id="careerAdviceList" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="closing-cta page-wrap" id="closingCta">
+      <div class="cta-decoration cta-decoration-left">✳</div><div class="cta-decoration cta-decoration-right">✦</div>
+      <p class="eyebrow">YOUR NEXT HELLO IS RIGHT HERE</p><h2>Campus is better<br><span>when we show up.</span></h2>
+      <p>Join the little moments that make a big difference.</p><button class="button button-dark" data-open-auth="register">Make yourself at home <span aria-hidden="true">→</span></button>
+    </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer page-wrap"><a class="brand footer-brand" href="#home"><span class="brand-mark">C</span><span>campus<span class="brand-light">connect</span></span></a><span>Made for students, by the spirit of campus.</span><div><a href="#community">Community</a><a href="#events">Events</a><a href="#home">Back to top ↑</a></div><small>© 2026 Campus Connect · Frontend demo</small></footer>
+
+  <button class="chat-launcher" id="chatLauncher" type="button" aria-controls="chatPanel" aria-expanded="false" aria-label="Open Campus Connect student assistant"><span class="chat-launcher-icon">✦</span><span>Student Assistant</span><i class="chat-status"></i></button>
+  <aside class="chat-panel chat-app" id="chatPanel" aria-label="Campus Connect Student Assistant" aria-hidden="true">
+    <header class="chat-app-header">
+      <span class="chat-bot-icon" aria-hidden="true">✦</span>
+      <div class="chat-app-title"><strong>Student Assistant</strong><small>Java · Python · C · DSA · Web development</small></div>
+      <span class="chat-mode-pill" id="chatMode">DEMO MODE</span>
+      <button class="chat-close" id="chatClose" type="button" aria-label="Close student assistant">×</button>
+    </header>
+    <div class="chat-status-banner" id="chatStatusBanner" role="status" aria-live="polite"><span id="chatStatusText">Demo mode: start the local server and configure Gemini to get AI-generated answers.</span> <a class="chat-local-server-link hidden" id="chatOpenLocalApp" href="http://127.0.0.1:3000/">Open the server version</a></div>
+    <div class="chat-app-body">
+      <aside class="chat-history-sidebar" aria-label="Conversation history">
+        <div class="chat-sidebar-heading"><span>YOUR CHATS</span><button class="chat-new-button" id="newChatButton" type="button" aria-label="Start a new conversation">＋ New chat</button></div>
+        <div class="chat-history-list" id="chatHistoryList" aria-live="polite"></div>
+        <div class="chat-sidebar-footer"><button id="clearHistoryButton" type="button">Clear all history</button></div>
+      </aside>
+      <section class="chat-conversation" aria-label="Current conversation">
+        <div class="chat-conversation-toolbar"><h2 id="chatConversationTitle">New conversation</h2><button id="clearChatButton" type="button">Clear chat</button></div>
+        <div class="chat-welcome" id="chatWelcome">
+          <span class="chat-welcome-icon" aria-hidden="true">✦</span>
+          <h3>What are you learning today?</h3>
+          <p>Ask a question, paste an error, or explore a project idea. Answers come from Gemini when the server is configured.</p>
+          <div class="chat-prompt-grid" aria-label="Example questions">
+            <button type="button" data-chat-prompt="Explain Java classes and objects with a small example.">Java classes & objects</button>
+            <button type="button" data-chat-prompt="How do Python lists and dictionaries differ? Give a beginner-friendly explanation.">Python collections</button>
+            <button type="button" data-chat-prompt="Explain pointers in C in beginner-friendly language.">C pointers</button>
+            <button type="button" data-chat-prompt="How should I approach solving a data structures and algorithms problem?">DSA problem solving</button>
+            <button type="button" data-chat-prompt="Suggest a beginner-friendly web development project and a few features to build.">Web project idea</button>
+          </div>
+        </div>
+        <div class="chat-messages" id="chatMessages" aria-live="polite" aria-relevant="additions text"></div>
+        <div class="chat-typing-indicator hidden" id="chatTypingIndicator" role="status" aria-label="Assistant is thinking"><span></span><span></span><span></span><small>Thinking…</small></div>
+        <form class="chat-form chat-message-form" id="chatForm">
+          <label class="sr-only" for="chatInput">Message the Student Assistant</label>
+          <textarea id="chatInput" rows="2" maxlength="4000" placeholder="Ask about Java, Python, C, DSA, web development…" autocomplete="off" required></textarea>
+          <button type="submit" id="chatSendButton" aria-label="Send message">↑</button>
+        </form>
+        <p class="chat-disclaimer">AI can make mistakes. Don’t include passwords or private information.</p>
+      </section>
+    </div>
+  </aside>
+
+  <div class="modal-backdrop" id="authModal" aria-hidden="true">
+    <section class="modal-card auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" data-close-modal aria-label="Close dialog">×</button>
+      <div class="modal-brand"><span class="brand-mark">C</span><span>campus<span class="brand-light">connect</span></span></div>
+      <p class="eyebrow">YOUR CAMPUS IS CALLING</p><h2 id="authTitle">Welcome back.</h2><p class="modal-subtitle" id="authSubtitle">Log in to pick up where you left off.</p>
+      <div class="auth-tabs"><button class="auth-tab active" data-auth-tab="login">Log in</button><button class="auth-tab" data-auth-tab="register">Create account</button></div>
+      <form id="authForm" novalidate>
+        <label for="authName" id="nameLabel" class="hidden-label">Student name</label><input id="authName" class="auth-name-input hidden" type="text" placeholder="Student name" autocomplete="name">
+        <label class="sr-only" for="authEmail">College email</label><input id="authEmail" type="email" placeholder="College email address" autocomplete="email" required>
+        <label class="sr-only" for="authPassword">Password</label><input id="authPassword" type="password" placeholder="Password (at least 8 characters)" autocomplete="current-password" minlength="8" required>
+        <label for="authDepartment" class="hidden-label">Department</label><input id="authDepartment" class="hidden" type="text" placeholder="Department / major" autocomplete="organization-title">
+        <label for="authYear" class="hidden-label">Study year</label><select id="authYear" class="auth-select hidden"><option value="">Select study year</option><option>1st year</option><option>2nd year</option><option>3rd year</option><option>4th year</option><option>Graduate</option></select>
+        <label for="authSkills" class="hidden-label">Skills</label><input id="authSkills" class="hidden" type="text" maxlength="120" placeholder="Skills, separated by commas (optional)">
+        <p class="form-message" id="authMessage" aria-live="polite"></p>
+        <button class="button button-primary auth-submit" type="submit" id="authSubmit">Log in <span>→</span></button>
+      </form>
+      <p class="auth-notice">Demo only: accounts and session details are stored in this browser’s localStorage. This is not secure authentication; do not use real or sensitive passwords.</p>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="shareModal" aria-hidden="true">
+    <section class="modal-card share-card" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+      <button class="modal-close" data-close-modal aria-label="Close dialog">×</button>
+      <p class="eyebrow">PUT IT OUT THERE</p><h2 id="shareTitle">Share something good.</h2><p class="modal-subtitle" id="shareSubtitle">Your campus would love to see what you're working on.</p>
+      <form id="shareForm" novalidate>
+        <label for="shareName" id="shareNameLabel">Title</label><input id="shareName" type="text" maxlength="100" placeholder="Give it a name" required>
+        <label for="shareDetails" id="shareDetailsLabel">A little more about it</label><textarea id="shareDetails" rows="3" maxlength="1200" placeholder="What should people know?" required></textarea>
+        <div class="share-project-fields">
+          <label for="shareTechnologies">Technology stack</label><input id="shareTechnologies" type="text" maxlength="160" placeholder="e.g. HTML, Figma, Python">
+          <label for="shareProjectDepartment">Department</label><select id="shareProjectDepartment"><option value="">Select department</option></select>
+          <label for="shareGithub">GitHub repository URL</label><input id="shareGithub" type="url" maxlength="300" placeholder="https://github.com/you/project">
+          <label for="shareDemo">Live demo URL <span class="optional-label">(optional)</span></label><input id="shareDemo" type="url" maxlength="300" placeholder="https://your-project.example">
+        </div>
+        <div class="share-note-fields hidden">
+          <label for="shareSubject">Subject name</label><input id="shareSubject" type="text" maxlength="80" placeholder="e.g. Biology">
+          <label for="shareTopic">Topic</label><input id="shareTopic" type="text" maxlength="100" placeholder="e.g. Cell structure and function">
+          <label for="shareDepartment">Department</label><select id="shareDepartment"><option value="">Select department</option></select>
+          <label for="shareSemester">Semester</label><input id="shareSemester" type="text" maxlength="40" placeholder="e.g. Fall 2026">
+          <label for="shareFile">Upload PDF, DOC, DOCX, PPT or PPTX (max 10 MB)</label><input id="shareFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+        </div>
+        <div id="shareCategoryField"><label for="shareCategory" id="shareCategoryLabel">Category</label><input id="shareCategory" type="text" maxlength="40" placeholder="e.g. Computer Science" required></div>
+        <p class="form-message" id="shareMessage" aria-live="polite"></p>
+        <button class="button button-primary auth-submit" type="submit" id="shareSubmit">Share with campus <span>→</span></button>
+      </form>
+      <p class="auth-notice">Demo only — resource and project details are stored in localStorage. Uploaded study files are stored in this browser’s IndexedDB.</p>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="projectDetailModal" aria-hidden="true">
+    <section class="modal-card project-detail-card" role="dialog" aria-modal="true" aria-labelledby="projectDetailTitle">
+      <button class="modal-close" data-close-modal aria-label="Close project details">×</button>
+      <p class="eyebrow">STUDENT PROJECT</p>
+      <span class="project-detail-category" id="projectDetailCategory"></span>
+      <h2 id="projectDetailTitle"></h2>
+      <p class="project-detail-description" id="projectDetailDescription"></p>
+      <div class="project-detail-block"><h3>Department</h3><p id="projectDetailDepartment"></p></div>
+      <div class="project-detail-block"><h3>Technology stack</h3><p id="projectDetailTechnologies"></p></div>
+      <div class="project-detail-block"><h3>Shared by</h3><p id="projectDetailAuthor"></p></div>
+      <div class="project-detail-links">
+        <a id="projectDetailGithub" class="button button-outline" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a>
+        <a id="projectDetailDemo" class="button button-primary" target="_blank" rel="noopener noreferrer">Open live demo ↗</a>
+      </div>
+
+      <div class="project-detail-owner-actions">
+        <button id="projectDetailEdit" class="button button-outline" type="button">Edit project</button>
+        <button id="projectDetailDelete" class="button button-outline project-delete-button" type="button">Delete project</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="alumniDetailModal" aria-hidden="true">
+    <section class="modal-card alumni-detail-card" role="dialog" aria-modal="true" aria-labelledby="alumniDetailName">
+      <button class="modal-close" data-close-modal aria-label="Close alumni profile">×</button>
+      <p class="eyebrow">ALUMNI PROFILE</p>
+      <div class="alumni-detail-identity"><span class="alumni-card-avatar" id="alumniDetailAvatar" aria-hidden="true"></span><div><h2 id="alumniDetailName"></h2><p id="alumniDetailRole"></p></div></div>
+      <div class="alumni-detail-facts"><span id="alumniDetailGraduation"></span><span id="alumniDetailDepartment"></span><span id="alumniDetailCompany"></span></div>
+      <div class="alumni-detail-block"><h3>About</h3><p id="alumniDetailBio"></p></div>
+      <div class="alumni-detail-block"><h3>Skills & expertise</h3><div class="alumni-skill-list" id="alumniDetailSkills"></div></div>
+      <div class="alumni-detail-actions"><button class="button button-primary" id="alumniDetailConnect" type="button">Send connection request</button><button class="button button-outline" id="alumniDetailMentorship" type="button">Ask for mentorship</button></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="mentorshipModal" aria-hidden="true">
+    <section class="modal-card mentorship-card" role="dialog" aria-modal="true" aria-labelledby="mentorshipTitle">
+      <button class="modal-close" data-close-modal aria-label="Close mentorship request">×</button>
+      <p class="eyebrow">ASK FOR GUIDANCE</p><h2 id="mentorshipTitle">Request a mentorship chat</h2>
+      <p class="modal-subtitle" id="mentorshipSubtitle">Tell the alum what kind of guidance would help you most.</p>
+      <form id="mentorshipForm" novalidate>
+        <label for="mentorshipMessage">What would you like to learn?</label>
+        <textarea id="mentorshipMessage" rows="5" maxlength="500" placeholder="For example: I’d love advice on preparing for my first UX portfolio review." required></textarea>
+        <p class="form-message" id="mentorshipMessageStatus" aria-live="polite"></p>
+        <button class="button button-primary auth-submit" type="submit">Send mentorship request <span>→</span></button>
+      </form>
+      <p class="auth-notice">Your request is stored in this browser demo. It does not share private contact details.</p>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="eventAdminModal" aria-hidden="true">
+    <section class="modal-card event-admin-card" role="dialog" aria-modal="true" aria-labelledby="eventAdminTitle">
+      <button class="modal-close" data-close-modal aria-label="Close event form">×</button>
+      <p class="eyebrow">CAMPUS EVENT MANAGEMENT</p>
+      <h2 id="eventAdminTitle">Create an event</h2>
+      <p class="modal-subtitle">Share accurate details so students know when and where to join.</p>
+      <form id="eventAdminForm" class="event-admin-form" novalidate>
+        <label for="eventTitle">Event title</label><input id="eventTitle" type="text" maxlength="100" placeholder="e.g. Campus Hackathon" required>
+        <label for="eventDescription">Description</label><textarea id="eventDescription" rows="3" maxlength="800" placeholder="What can students expect?" required></textarea>
+        <div class="event-form-row">
+          <div><label for="eventDateTime">Date and time</label><input id="eventDateTime" type="datetime-local" required></div>
+          <div><label for="eventVenue">Venue</label><input id="eventVenue" type="text" maxlength="120" placeholder="e.g. Student Hub" required></div>
+        </div>
+        <div class="event-form-row">
+          <div><label for="eventFormCategory">Category</label><select id="eventFormCategory" required><option value="">Choose category</option><option>Technical</option><option>Cultural</option><option>Workshops</option><option>Hackathons</option><option>Sports</option></select></div>
+          <div><label for="eventOrganizer">Organizer name</label><input id="eventOrganizer" type="text" maxlength="100" placeholder="e.g. Computer Science Club" required></div>
+        </div>
+        <label for="eventImageUrl">Event image URL <span class="optional-label">(optional; themed artwork is used if blank)</span></label>
+        <input id="eventImageUrl" type="url" maxlength="500" placeholder="https://example.com/event-image.jpg">
+        <p class="form-message" id="eventAdminMessage" aria-live="polite"></p>
+        <button class="button button-primary auth-submit" id="eventAdminSubmit" type="submit">Create event</button>
+      </form>
+      <p class="auth-notice">Events are saved in this browser’s localStorage. Administrator access is a frontend demo allowlist, not secure authentication.</p>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="infoModal" aria-hidden="true"><section class="modal-card info-card" role="dialog" aria-modal="true" aria-labelledby="infoTitle"><button class="modal-close" data-close-modal aria-label="Close dialog">×</button><span class="info-icon">✦</span><p class="eyebrow" id="infoEyebrow">CAMPUS CONNECT</p><h2 id="infoTitle">One more hello?</h2><p class="modal-subtitle" id="infoMessage"></p><button class="button button-primary auth-submit" data-close-modal>Sounds good <span>→</span></button></section></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
