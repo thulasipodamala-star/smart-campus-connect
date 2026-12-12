@@ -28,6 +28,7 @@
       <a class="nav-link" href="#resources">Resources</a>
       <a class="nav-link" href="#events">Events</a>
       <a class="nav-link" href="#alumni">Alumni</a>
+      <a class="nav-link admin-nav-link" href="#adminDashboard">Admin preview</a>
     </nav>
     <div class="header-actions">
       <button class="button button-quiet" data-open-auth="login">Log in</button>
@@ -56,6 +57,7 @@
           <a class="dashboard-side-link" href="#resources"><span>▤</span> Study resources</a>
           <a class="dashboard-side-link" href="#events"><span>◷</span> Upcoming events</a>
           <a class="dashboard-side-link" href="#alumni"><span>↗</span> Alumni connect</a>
+          <a class="dashboard-side-link" href="#adminDashboard"><span>▦</span> Admin preview</a>
         </nav>
         <p class="dashboard-sidebar-note">A little more connected, every day.</p>
       </aside>
@@ -97,6 +99,69 @@
               <button class="button button-outline quick-action-button" type="button" data-open-share="note">＋ Upload Notes</button>
             </section>
           </div>
+        </section>
+
+        <section class="admin-dashboard hidden" id="adminDashboard" aria-labelledby="adminDashboardTitle">
+          <div class="admin-dashboard-heading">
+            <div>
+              <p class="eyebrow">CAMPUS CONNECT · ADMIN PREVIEW</p>
+              <h1 id="adminDashboardTitle">Campus overview</h1>
+              <p>Review student activity and shared campus content from one place.</p>
+            </div>
+            <span class="admin-preview-badge">API integration preview</span>
+          </div>
+
+          <div class="admin-preview-notice" role="note">
+            <strong>Browser-only preview — not secure admin access.</strong>
+            This page reads and changes demo data saved in this browser. It has no admin authentication, shared database, or alumnus delivery service. Connect trusted backend APIs and enforce authorization server-side before using real student data.
+          </div>
+
+          <div class="admin-overview-grid" aria-label="Campus content summary">
+            <article class="admin-stat-card"><span>Registered students</span><strong id="adminStudentCount">0</strong><small>Browser records</small></article>
+            <article class="admin-stat-card"><span>Discussions</span><strong id="adminDiscussionCount">0</strong><small>Community posts</small></article>
+            <article class="admin-stat-card"><span>Shared projects</span><strong id="adminProjectCount">0</strong><small>Student projects</small></article>
+            <article class="admin-stat-card"><span>Study materials</span><strong id="adminResourceCount">0</strong><small>Shared resources</small></article>
+          </div>
+
+          <nav class="admin-dashboard-nav" aria-label="Admin dashboard sections">
+            <button type="button" class="admin-tab active" data-admin-tab="adminStudents" aria-current="true">Students</button>
+            <button type="button" class="admin-tab" data-admin-tab="adminDiscussions">Discussions</button>
+            <button type="button" class="admin-tab" data-admin-tab="adminProjects">Projects</button>
+            <button type="button" class="admin-tab" data-admin-tab="adminMaterials">Study materials</button>
+            <button type="button" class="admin-tab" data-admin-tab="adminEvents">Event registrations</button>
+            <button type="button" class="admin-tab" data-admin-tab="adminAlumni">Alumni requests</button>
+          </nav>
+
+          <section class="admin-panel" id="adminStudents" aria-labelledby="adminStudentsTitle">
+            <div class="admin-panel-heading"><div><p class="eyebrow">STUDENT MANAGEMENT</p><h2 id="adminStudentsTitle">Registered students</h2></div></div>
+            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Student</th><th>Email</th><th>Department</th><th>Study year</th></tr></thead><tbody id="adminStudentRows"></tbody></table></div>
+          </section>
+
+          <section class="admin-panel hidden" id="adminDiscussions" aria-labelledby="adminDiscussionsTitle">
+            <div class="admin-panel-heading"><div><p class="eyebrow">COMMUNITY MODERATION</p><h2 id="adminDiscussionsTitle">Student discussions</h2></div><a class="admin-text-link" href="#community">Open discussion forum ↗</a></div>
+            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Discussion</th><th>Author</th><th>Category</th><th>Activity</th><th>Posted</th><th>Actions</th></tr></thead><tbody id="adminDiscussionRows"></tbody></table></div>
+          </section>
+
+          <section class="admin-panel hidden" id="adminProjects" aria-labelledby="adminProjectsTitle">
+            <div class="admin-panel-heading"><div><p class="eyebrow">PROJECT MANAGEMENT</p><h2 id="adminProjectsTitle">Shared projects</h2></div><a class="admin-text-link" href="#projects">Open project gallery ↗</a></div>
+            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Project</th><th>Shared by</th><th>Department</th><th>Technologies</th><th>Actions</th></tr></thead><tbody id="adminProjectRows"></tbody></table></div>
+          </section>
+
+          <section class="admin-panel hidden" id="adminMaterials" aria-labelledby="adminMaterialsTitle">
+            <div class="admin-panel-heading"><div><p class="eyebrow">STUDY MATERIALS</p><h2 id="adminMaterialsTitle">Shared learning resources</h2></div><button class="button button-primary button-small" id="adminAddMaterial" data-open-share="note" data-admin-share="true" type="button">＋ Add study material</button></div>
+            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Material</th><th>Subject / topic</th><th>Department</th><th>Semester</th><th>Contributor</th></tr></thead><tbody id="adminResourceRows"></tbody></table></div>
+          </section>
+
+          <section class="admin-panel hidden" id="adminEvents" aria-labelledby="adminEventsTitle">
+            <div class="admin-panel-heading"><div><p class="eyebrow">EVENT MANAGEMENT</p><h2 id="adminEventsTitle">Event registrations</h2></div><a class="admin-text-link" href="#events">Open campus events ↗</a></div>
+            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Event</th><th>Student</th><th>Email</th><th>Department</th><th>Registration</th></tr></thead><tbody id="adminEventRows"></tbody></table></div>
+          </section>
+
+          <section class="admin-panel hidden" id="adminAlumni" aria-labelledby="adminAlumniTitle">
+            <div class="admin-panel-heading"><div><p class="eyebrow">ALUMNI CONNECT</p><h2 id="adminAlumniTitle">Connection & mentorship requests</h2></div><a class="admin-text-link" href="#alumni">Open alumni connect ↗</a></div>
+            <p class="admin-panel-note">Each request stays associated with its selected alumnus. Actual notification and delivery to alumni requires a trusted backend; this preview does not send requests.</p>
+            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Request</th><th>Student</th><th>Assigned alumnus</th><th>Message</th><th>Status</th><th>Submitted</th></tr></thead><tbody id="adminAlumniRows"></tbody></table></div>
+          </section>
         </section>
 
     <section class="hero page-wrap" id="home">

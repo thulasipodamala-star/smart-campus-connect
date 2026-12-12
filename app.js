@@ -774,6 +774,8 @@ const migrateLegacyResourceFiles = async () => {
 // The existing share dialog serves projects and study resources.
 let shareType = "project";
 let editingProjectId = null;
+let editingProjectAdmin = false;
+let adminMaterialDraft = false;
 let selectedProjectId = null;
 
 const isValidWebUrl = (value) => {
@@ -791,9 +793,10 @@ const isValidGitHubRepositoryUrl = (value) => {
     && url.pathname.split("/").filter(Boolean).length >= 2;
 };
 
-const openProjectForm = (project = null) => {
+const openProjectForm = (project = null, fromAdminPreview = false) => {
   shareType = "project";
   editingProjectId = project ? project.id : null;
+  editingProjectAdmin = Boolean(project && fromAdminPreview);
   $("#shareForm").reset();
   setDepartmentOptions("#shareProjectDepartment", "Select department");
   $("#shareTitle").textContent = project ? "Edit your project." : "Share your project.";
@@ -869,13 +872,16 @@ const deleteStudentProject = (project) => {
 $$("[data-open-share]").forEach((button) => {
   button.addEventListener("click", () => {
     const requestedType = button.dataset.openShare;
+    adminMaterialDraft = false;
     if (requestedType === "project") {
       if (!requireStudent("share a project")) return;
       openProjectForm();
       return;
     }
 
-    if (!requireStudent("upload a study resource")) return;
+    const fromAdminPreview = button.dataset.adminShare === "true";
+    if (!fromAdminPreview && !requireStudent("upload a study resource")) return;
+    adminMaterialDraft = fromAdminPreview;
     shareType = requestedType;
     editingProjectId = null;
     $("#shareForm").reset();
@@ -913,8 +919,8 @@ $("#shareForm").addEventListener("submit", async (event) => {
   const category = $("#shareCategory").value.trim();
   const formMessage = $("#shareMessage");
   const wasEditingProject = shareType === "project" && Boolean(editingProjectId);
-  if (shareType === "project" && !requireStudent("share a project")) return;
-  if (shareType === "note" && !requireStudent("upload a study resource")) return;
+  if (shareType === "project" && !editingProjectAdmin && !requireStudent("share a project")) return;
+  if (shareType === "note" && !adminMaterialDraft && !requireStudent("upload a study resource")) return;
   if (!title || !details) return showFormMessage(formMessage, "Complete the title and description.");
   if (shareType === "project" && !category) return showFormMessage(formMessage, "Add a project category.");
   if (shareType === "project" && !engineeringDepartments.includes($("#shareProjectDepartment").value)) {
@@ -924,7 +930,9 @@ $("#shareForm").addEventListener("submit", async (event) => {
     const githubUrl = $("#shareGithub").value.trim();
     const demoUrl = $("#shareDemo").value.trim();
     if (!$("#shareTechnologies").value.trim()) return showFormMessage(formMessage, "Add the technologies used in your project.");
-    if (!isValidGitHubRepositoryUrl(githubUrl)) return showFormMessage(formMessage, "Enter a GitHub repository URL, such as https://github.com/you/project.");
+    if ((!githubUrl && !editingProjectId) || (githubUrl && !isValidGitHubRepositoryUrl(githubUrl))) {
+      return showFormMessage(formMessage, "Add a valid GitHub repository URL, such as https://github.com/you/project.");
+    }
     if (demoUrl && !isValidWebUrl(demoUrl)) return showFormMessage(formMessage, "Enter a valid live demo link starting with http:// or https://.");
   } else {
     const requiredResourceFields = [
@@ -968,7 +976,8 @@ $("#shareForm").addEventListener("submit", async (event) => {
       const existingProject = editingProjectId
         ? projects.find((project) => project.id === editingProjectId)
         : null;
-      if (editingProjectId && (!existingProject || existingProject.authorId !== getStudentId())) {
+      if (editingProjectId && !existingProject) return showFormMessage(formMessage, "This project no longer exists. Close the form and try again.");
+      if (editingProjectId && !editingProjectAdmin && existingProject.authorId !== getStudentId()) {
         return showFormMessage(formMessage, "You can only edit projects you shared.");
       }
 
@@ -1012,6 +1021,7 @@ $("#shareForm").addEventListener("submit", async (event) => {
       $("#projectDepartmentFilter").value = "all";
       renderProjects();
       renderPersonalDashboard();
+      renderAdminDashboard();
     } else {
       const file = $("#shareFile").files[0];
       const resourceId = `resource-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -1023,7 +1033,7 @@ $("#shareForm").addEventListener("submit", async (event) => {
         department: $("#shareDepartment").value.trim(),
         semester: $("#shareSemester").value.trim(),
         description: details,
-        author: currentStudent.name,
+        author: currentStudent ? currentStudent.name : "Campus admin (preview)",
         authorId: getStudentId(),
         uploadedAt: new Date().toISOString(),
         fileId: resourceId,
@@ -1049,10 +1059,13 @@ $("#shareForm").addEventListener("submit", async (event) => {
       $("#resourceFileTypeFilter").value = "all";
       renderResources();
       renderPersonalDashboard();
+      renderAdminDashboard();
     }
     closeModal($("#shareModal"));
     $("#shareForm").reset();
     editingProjectId = null;
+    editingProjectAdmin = false;
+    adminMaterialDraft = false;
     toast(shareType === "project"
       ? (wasEditingProject ? "Your project changes have been saved." : "Your project has been shared with campus.")
       : "Your study resource has been uploaded.");
@@ -1708,6 +1721,138 @@ const renderPersonalDashboard = () => {
     : `<p class="dashboard-activity-empty">There’s no activity just yet. Start a discussion or share a project to get things moving.</p>`;
 };
 
+const adminEmptyRow = (columnCount, message) => `<tr><td class="admin-empty-cell" colspan="${columnCount}">${escapeHTML(message)}</td></tr>`;
+
+const renderAdminDashboard = () => {
+  $("#adminStudentCount").textContent = String(students.length);
+  $("#adminDiscussionCount").textContent = String(discussions.length);
+  $("#adminProjectCount").textContent = String(projects.length);
+  $("#adminResourceCount").textContent = String(resources.length);
+
+  const sortedStudents = [...students].sort((first, second) => String(first.name || "").localeCompare(String(second.name || "")));
+  $("#adminStudentRows").innerHTML = sortedStudents.length ? sortedStudents.map((student) => `
+    <tr>
+      <td><strong>${escapeHTML(student.name || "Unnamed student")}</strong><small>${escapeHTML(student.role || "student")}</small></td>
+      <td>${escapeHTML(student.email || "Not provided")}</td>
+      <td>${escapeHTML(student.department || "Not provided")}</td>
+      <td>${escapeHTML(student.year || "Not provided")}</td>
+    </tr>`).join("") : adminEmptyRow(4, "No locally registered students yet.");
+
+  const sortedDiscussions = [...discussions].sort((first, second) => new Date(second.postedAt) - new Date(first.postedAt));
+  $("#adminDiscussionRows").innerHTML = sortedDiscussions.length ? sortedDiscussions.map((post) => `
+    <tr>
+      <td><strong>${escapeHTML(post.title)}</strong><small>${escapeHTML(post.description)}</small></td>
+      <td>${escapeHTML(post.name || "Campus student")}</td>
+      <td>${escapeHTML(post.category || "General")}</td>
+      <td>${post.comments.length} comments · ${post.likes} likes</td>
+      <td>${escapeHTML(formatTimestamp(post.postedAt))}</td>
+      <td><button class="admin-action-button admin-danger-button" type="button" data-admin-action="delete-discussion" data-admin-id="${escapeHTML(post.id)}">Remove</button></td>
+    </tr>`).join("") : adminEmptyRow(6, "No discussions to review.");
+
+  $("#adminProjectRows").innerHTML = projects.length ? projects.map((project) => `
+    <tr>
+      <td><strong>${escapeHTML(project.title)}</strong><small>${escapeHTML(project.description)}</small></td>
+      <td>${escapeHTML(project.author || "Campus student")}</td>
+      <td>${escapeHTML(project.department || "Not specified")}</td>
+      <td>${escapeHTML(project.technologies || "Not specified")}</td>
+      <td><div class="admin-row-actions"><button class="admin-action-button" type="button" data-admin-action="edit-project" data-admin-id="${escapeHTML(project.id)}">Edit</button><button class="admin-action-button admin-danger-button" type="button" data-admin-action="delete-project" data-admin-id="${escapeHTML(project.id)}">Remove</button></div></td>
+    </tr>`).join("") : adminEmptyRow(5, "No shared projects to review.");
+
+  $("#adminResourceRows").innerHTML = resources.length ? resources.map((resource) => `
+    <tr>
+      <td><strong>${escapeHTML(resource.title)}</strong><small>${escapeHTML(resource.fileName || "No file attached")}</small></td>
+      <td>${escapeHTML([resource.subject, resource.topic].filter(Boolean).join(" · ") || "Not specified")}</td>
+      <td>${escapeHTML(resource.department || "Not specified")}</td>
+      <td>${escapeHTML(resource.semester || "Not specified")}</td>
+      <td>${escapeHTML(resource.author || "Campus student")}</td>
+    </tr>`).join("") : adminEmptyRow(5, "No study materials have been shared.");
+
+  const registrations = [];
+  const seenRegistrations = new Set();
+  Object.entries(rsvps).forEach(([studentKey, registeredIds]) => {
+    if (!Array.isArray(registeredIds)) return;
+    registeredIds.forEach((registeredId) => {
+      const event = events.find((item) => item.id === registeredId || item.title === registeredId);
+      if (!event) return;
+      const student = students.find((item) => [item.id, item.email]
+        .some((value) => String(value || "").toLowerCase() === studentKey.toLowerCase()));
+      const registrationKey = `${student ? student.id || student.email : studentKey}:${event.id}`;
+      if (seenRegistrations.has(registrationKey)) return;
+      seenRegistrations.add(registrationKey);
+      registrations.push({ event, student });
+    });
+  });
+  $("#adminEventRows").innerHTML = registrations.length ? registrations.map(({ event, student }) => `
+    <tr>
+      <td><strong>${escapeHTML(event.title)}</strong><small>${escapeHTML(formatEventDate(event.dateTime))} · ${escapeHTML(event.venue)}</small></td>
+      <td>${escapeHTML(student ? student.name : "Student record unavailable")}</td>
+      <td>${escapeHTML(student ? student.email : "Not available")}</td>
+      <td>${escapeHTML(student ? student.department : "Not available")}</td>
+      <td><span class="admin-status-pill">Registered</span></td>
+    </tr>`).join("") : adminEmptyRow(5, "No event registrations are stored in this browser.");
+
+  const alumniRequests = [
+    ...connections.filter((request) => request.type !== "mentorship").map((request) => ({ ...request, requestType: "Connection" })),
+    ...mentorshipRequests.map((request) => ({ ...request, requestType: "Mentorship" }))
+  ].filter((request) => alumniById.has(request.alumniId))
+    .sort((first, second) => new Date(second.createdAt) - new Date(first.createdAt));
+  $("#adminAlumniRows").innerHTML = alumniRequests.length ? alumniRequests.map((request) => {
+    const alumnus = alumniById.get(request.alumniId);
+    const student = students.find((item) => String(item.id || item.email || "") === String(request.studentId || ""));
+    return `
+      <tr>
+        <td><strong>${request.requestType} request</strong><small>${request.requestType === "Mentorship" ? "Mentorship" : "Connection"}</small></td>
+        <td>${escapeHTML(request.studentName || (student && student.name) || "Campus student")}</td>
+        <td><strong>${escapeHTML(alumnus.name)}</strong><small>${escapeHTML(alumnus.role)} · ${escapeHTML(alumnus.company)}</small></td>
+        <td>${escapeHTML(request.message || "No message included")}</td>
+        <td><span class="admin-status-pill">${escapeHTML(alumniStatusLabel(request))}</span></td>
+        <td>${escapeHTML(formatTimestamp(request.createdAt))}</td>
+      </tr>`;
+  }).join("") : adminEmptyRow(6, "No alumni connection or mentorship requests are stored in this browser.");
+};
+
+$$("[data-admin-tab]").forEach((button) => {
+  button.addEventListener("click", () => {
+    $$("[data-admin-tab]").forEach((tab) => {
+      const active = tab === button;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-current", String(active));
+    });
+    $$(".admin-panel").forEach((panel) => panel.classList.toggle("hidden", panel.id !== button.dataset.adminTab));
+  });
+});
+
+$("#adminDiscussionRows").addEventListener("click", (event) => {
+  const button = event.target.closest('[data-admin-action="delete-discussion"]');
+  if (!button) return;
+  const post = discussions.find((item) => item.id === button.dataset.adminId);
+  if (!post || !window.confirm(`Remove the discussion "${post.title}" from this browser?`)) return;
+  const nextDiscussions = discussions.filter((item) => item.id !== post.id);
+  if (!writeStored(STORAGE.posts, nextDiscussions)) return;
+  discussions = nextDiscussions;
+  renderDiscussions();
+  renderAdminDashboard();
+  renderPersonalDashboard();
+});
+
+$("#adminProjectRows").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-admin-action]");
+  if (!button) return;
+  const project = projects.find((item) => item.id === button.dataset.adminId);
+  if (!project) return;
+  if (button.dataset.adminAction === "edit-project") {
+    openProjectForm(project, true);
+    return;
+  }
+  if (button.dataset.adminAction !== "delete-project" || !window.confirm(`Remove "${project.title}" from this browser?`)) return;
+  const nextProjects = projects.filter((item) => item.id !== project.id);
+  if (!writeStored(STORAGE.projects, nextProjects)) return;
+  projects = nextProjects;
+  renderProjects();
+  renderAdminDashboard();
+  renderPersonalDashboard();
+});
+
 $("#quickCreateDiscussion").addEventListener("click", () => {
   navigateToPage("community");
   window.setTimeout(() => $("#postTitle").focus(), 450);
@@ -1720,6 +1865,7 @@ const renderAll = () => {
   renderEvents();
   renderAlumniFilters();
   renderAlumniModule();
+  renderAdminDashboard();
 };
 
 // Chat history stays in this browser and is separated by the signed-in student.
@@ -1992,7 +2138,8 @@ const pageRoutes = {
   projects: ["projects"],
   resources: ["resources"],
   events: ["events"],
-  alumni: ["alumni"]
+  alumni: ["alumni"],
+  adminDashboard: ["adminDashboard"]
 };
 const pageTitles = {
   home: "Campus Connect — Your campus, connected",
@@ -2001,7 +2148,8 @@ const pageTitles = {
   projects: "Projects — Campus Connect",
   resources: "Notes & Resources — Campus Connect",
   events: "Events — Campus Connect",
-  alumni: "Alumni — Campus Connect"
+  alumni: "Alumni — Campus Connect",
+  adminDashboard: "Admin preview — Campus Connect"
 };
 
 function renderRoute() {
@@ -2018,7 +2166,7 @@ function renderRoute() {
     section.classList.toggle("hidden", !visibleSections.has(section.id));
   });
 
-  const showSidebar = Boolean(currentStudent && page !== "home");
+  const showSidebar = Boolean((currentStudent && page !== "home") || page === "adminDashboard");
   $("#dashboardSidebar").classList.toggle("hidden", !showSidebar);
   $("#pageLayout").classList.toggle("has-sidebar", showSidebar);
 
@@ -2029,6 +2177,7 @@ function renderRoute() {
     else link.removeAttribute("aria-current");
   });
   document.title = pageTitles[page];
+  if (page === "adminDashboard") renderAdminDashboard();
 }
 
 function navigateToPage(page) {
