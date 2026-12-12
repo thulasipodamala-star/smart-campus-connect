@@ -397,6 +397,7 @@
           <div><p class="eyebrow">YOUR PEOPLE, A FEW STEPS AHEAD</p><h2 id="alumniTitle">Today’s campus.<br><span>Tomorrow’s network.</span></h2><p>Meet graduates who remember what it’s like to be right where you are.</p></div>
           <div class="alumni-heading-note"><span class="alumni-heading-icon" aria-hidden="true">✦</span><span><strong>Good people. Honest advice.</strong><small>Start with one thoughtful hello.</small></span></div>
         </div>
+        <p class="alumni-local-demo-note" role="note"><strong>Local preview:</strong> The existing alumni directory contains sample profiles. Connection and mentorship requests are saved only in this browser and are not delivered to alumni.</p>
 
         <div class="alumni-controls" aria-label="Search and filter alumni">
           <label class="sr-only" for="alumniSearch">Search alumni by name, company, role, department, or skill</label>
@@ -413,14 +414,19 @@
         <p class="alumni-empty hidden" id="alumniEmpty">No alumni match those filters. Try a different search.</p>
 
         <section class="alumni-requests-panel" aria-labelledby="alumniRequestsTitle">
-          <div><p class="eyebrow">YOUR OUTREACH</p><h3 id="alumniRequestsTitle">Connection & mentorship requests</h3></div>
+          <div><p class="eyebrow">YOUR OUTREACH</p><h3 id="alumniRequestsTitle">My Requests</h3></div>
           <p class="alumni-request-note" id="alumniRequestSignIn">Log in as a student to send requests and see their status.</p>
           <div class="alumni-request-list" id="alumniRequestList" aria-live="polite"></div>
-          <p class="alumni-verified-note">Alumni accept or decline requests only after identity is verified by a trusted backend. This browser-only demo cannot verify alumni accounts, so it never offers students alumni controls.</p>
+          <p class="alumni-verified-note">Statuses are local preview values only. Alumni cannot see or respond to these requests until alumnus sign-in and backend delivery are connected.</p>
+        </section>
+
+        <section class="alumni-received-panel" aria-labelledby="alumniReceivedTitle">
+          <div><p class="eyebrow">ALUMNI INBOX</p><h3 id="alumniReceivedTitle">Received Requests</h3></div>
+          <p class="alumni-received-note">Unavailable in this browser-only preview. There are no alumnus accounts or shared request API, so requests cannot be routed or privately viewed here. Connect authenticated alumni accounts and server-side recipient checks before enabling accept or reject.</p>
         </section>
 
         <section class="career-advice-section" aria-labelledby="careerAdviceTitle">
-          <div class="career-advice-heading"><div><p class="eyebrow">PASS IT ON</p><h3 id="careerAdviceTitle">Career advice & experiences</h3><p>Honest lessons, practical tips, and stories from the path so far.</p></div></div>
+          <div class="career-advice-heading"><div><p class="eyebrow">PASS IT ON</p><h3 id="careerAdviceTitle">Career advice & experiences</h3><p>Honest lessons, practical tips, and stories from the path so far. Existing preview entries are sample content; new posts are stored in this browser.</p></div></div>
           <form id="alumniAdviceForm" class="alumni-advice-form" novalidate>
             <label class="sr-only" for="adviceTitle">Advice or experience title</label>
             <input id="adviceTitle" type="text" maxlength="100" placeholder="Give your advice a short title..." required>
@@ -557,6 +563,21 @@
     </section>
   </div>
 
+  <div class="modal-backdrop" id="connectionRequestModal" aria-hidden="true">
+    <section class="modal-card connection-request-card" role="dialog" aria-modal="true" aria-labelledby="connectionRequestTitle">
+      <button class="modal-close" data-close-modal aria-label="Close connection request">×</button>
+      <p class="eyebrow">START A CONVERSATION</p><h2 id="connectionRequestTitle">Send a connection request</h2>
+      <p class="modal-subtitle" id="connectionRequestSubtitle">Choose an alumnus and add an optional message.</p>
+      <form id="connectionRequestForm" novalidate>
+        <label for="connectionRequestMessage">Message <span class="optional-label">(optional)</span></label>
+        <textarea id="connectionRequestMessage" rows="4" maxlength="500" placeholder="Share why you’d like to connect..."></textarea>
+        <p class="form-message" id="connectionRequestStatus" aria-live="polite"></p>
+        <button class="button button-primary auth-submit" type="submit">Save request <span>→</span></button>
+      </form>
+      <p class="auth-notice">This preview saves the request in your browser only. It does not notify the alumnus.</p>
+    </section>
+  </div>
+
   <div class="modal-backdrop" id="alumniDetailModal" aria-hidden="true">
     <section class="modal-card alumni-detail-card" role="dialog" aria-modal="true" aria-labelledby="alumniDetailName">
       <button class="modal-close" data-close-modal aria-label="Close alumni profile">×</button>
@@ -580,7 +601,7 @@
         <p class="form-message" id="mentorshipMessageStatus" aria-live="polite"></p>
         <button class="button button-primary auth-submit" type="submit">Send mentorship request <span>→</span></button>
       </form>
-      <p class="auth-notice">Your request is stored in this browser demo. It does not share private contact details.</p>
+      <p class="auth-notice">This preview saves the request in your browser only. It does not notify the alumnus or share private contact details.</p>
     </section>
   </div>
 

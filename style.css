@@ -320,6 +320,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .alumni-detail-block .alumni-skill-list { margin-top: 0; }
 .alumni-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
 .alumni-detail-actions .button { flex: 1 1 170px; min-height: 39px; font-size: 9px; }
+.alumni-local-demo-note { margin: 20px 0; padding: 12px 14px; border: 1px solid #e8e2f5; border-radius: 7px; color: #716b7d; background: #faf8ff; font-size: 9px; line-height: 1.65; }
+.alumni-local-demo-note strong { color: #5f4aa7; }
+.alumni-received-panel { margin-top: 16px; padding: 22px; border: 1px dashed #ded9e9; border-radius: 10px; background: #faf9fc; }
+.alumni-received-panel .eyebrow { margin-bottom: 7px; }
+.alumni-received-panel h3 { margin: 0; color: #373340; font: 800 20px/1.35 var(--font-display); letter-spacing: -.5px; }
+.alumni-received-note { margin: 10px 0 0; color: #777383; font-size: 9px; line-height: 1.7; }
+.alumni-request-message { overflow-wrap: anywhere; }
+.connection-request-card form { display: grid; gap: 10px; }
+.connection-request-card form label { color: #5c5865; font-size: 9px; font-weight: 700; }
+.connection-request-card textarea { width: 100%; min-height: 95px; padding: 10px 11px; border: 1px solid #e8e5ee; border-radius: 6px; outline: 0; color: var(--ink); background: white; font: 10px/1.6 var(--font-body); resize: vertical; }
+.connection-request-card textarea:focus { border-color: #a38dff; box-shadow: 0 0 0 3px #f2efff; }
+.connection-request-card .auth-notice { margin-top: 12px; }
+.connection-request-card .auth-submit { margin-top: 0; }
 .mentorship-card h2 { margin-bottom: 8px; font-size: 25px; }
 .mentorship-card form { display: grid; gap: 10px; }
 .mentorship-card form label { color: #5c5865; font-size: 9px; font-weight: 700; }
@@ -337,7 +350,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .alumni-heading-note { display: none; }
   .alumni-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .alumni-controls .section-search { grid-column: 1 / -1; }
-  .alumni-requests-panel, .career-advice-section { padding: 18px; }
+  .alumni-requests-panel, .alumni-received-panel, .career-advice-section { padding: 18px; }
 }
 @media (max-width: 480px) {
   .alumni-heading { display: block; }
@@ -345,7 +358,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .alumni-controls, .alumni-grid, .career-advice-list { grid-template-columns: minmax(0, 1fr); }
   .alumni-controls .section-search { grid-column: auto; }
   .alumni-card { padding: 15px; }
-  .alumni-requests-panel, .career-advice-section { padding: 15px 12px; }
+  .alumni-requests-panel, .alumni-received-panel, .career-advice-section { padding: 15px 12px; }
   .alumni-requests-panel h3, .career-advice-heading h3 { font-size: 17px; }
   .alumni-request-row { align-items: flex-start; flex-wrap: wrap; }
   .alumni-request-copy { flex-basis: calc(100% - 45px); }

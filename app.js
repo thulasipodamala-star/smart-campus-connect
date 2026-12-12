@@ -1435,7 +1435,8 @@ if (!Array.isArray(storedConnections) && storedConnections && typeof storedConne
     names.forEach((name) => {
       const alumnus = alumniProfiles.find((item) => item.name === name);
       if (alumnus && !connections.some((item) => item.studentId === studentId && item.alumniId === alumnus.id)) {
-        connections.push({ id: makeAlumniId("legacy"), alumniId: alumnus.id, studentId, studentName: "Campus student", type: "connection", status: "pending", createdAt: new Date().toISOString() });
+        const student = students.find((item) => String(item.id || item.email || "") === String(studentId));
+        connections.push({ id: makeAlumniId("legacy"), alumniId: alumnus.id, studentId, studentName: student ? student.name : "", type: "connection", status: "pending" });
       }
     });
   });
@@ -1445,6 +1446,7 @@ let mentorshipRequests = readStored(STORAGE.mentorship, []);
 if (!Array.isArray(mentorshipRequests)) mentorshipRequests = [];
 let selectedAlumniId = null;
 let selectedDetailAlumniId = null;
+let selectedConnectionAlumniId = null;
 
 const seedCareerAdvice = [
   { id: "advice-portfolio", author: "Nina Kapoor", title: "Make your portfolio easy to understand", body: "Show the problem, your decisions, and what changed because of your work. A focused case study is more useful than a long list of polished screens.", createdAt: "2026-03-12T12:00:00.000Z" },
@@ -1461,7 +1463,8 @@ const getAlumniConnection = (alumniId) => connections.find((item) =>
 const getPendingMentorship = (alumniId) => mentorshipRequests.find((item) =>
   item.studentId === getAlumniStudentId() && item.alumniId === alumniId && item.status === "pending"
 );
-const alumniStatusLabel = (request) => request.status === "accepted" ? "Connected" : request.status === "rejected" ? "Request declined" : "Request pending";
+const alumniStatusLabel = (request) => request.status === "accepted" ? "Accepted" : request.status === "rejected" ? "Rejected" : "Pending";
+const formatAlumniRequestDate = (value) => Number.isFinite(Date.parse(value)) ? formatTimestamp(value) : "Date unavailable";
 const saveAlumniConnections = (nextConnections) => {
   if (!writeStored(STORAGE.connections, nextConnections)) return false;
   connections = nextConnections;
@@ -1511,7 +1514,7 @@ const renderAlumni = () => {
     const mentorship = getPendingMentorship(alumnus.id);
     const actionLabel = request
       ? request.status === "pending" ? "Withdraw request" : alumniStatusLabel(request)
-      : "Connect";
+      : "Request connection";
     const actionDisabled = request && request.status !== "pending";
     const status = request ? `<span class="alumni-connection-status status-${escapeHTML(request.status)}">${escapeHTML(alumniStatusLabel(request))}</span>` : `<span class="alumni-connection-status status-available">Open to connect</span>`;
     return `
@@ -1539,14 +1542,17 @@ const renderAlumniRequests = () => {
   const requests = [
     ...connections.filter((item) => item.studentId === getAlumniStudentId() && item.type !== "mentorship"),
     ...mentorshipRequests.filter((item) => item.studentId === getAlumniStudentId())
-  ].sort((first, second) => new Date(second.createdAt) - new Date(first.createdAt));
+  ].sort((first, second) => (Date.parse(second.createdAt) || 0) - (Date.parse(first.createdAt) || 0));
   $("#alumniRequestList").innerHTML = requests.map((request) => {
     const alumnus = alumniById.get(request.alumniId);
     if (!alumnus) return "";
     const isMentorship = request.type === "mentorship";
     const label = isMentorship ? "Mentorship" : "Connection";
-    const statusLabel = isMentorship ? request.status === "pending" ? "Awaiting alumni response" : alumniStatusLabel(request) : alumniStatusLabel(request);
-    return `<article class="alumni-request-row"><span class="alumni-request-icon" aria-hidden="true">${isMentorship ? "✦" : "↗"}</span><div class="alumni-request-copy"><strong>${label} request · ${escapeHTML(alumnus.name)}</strong><small>${escapeHTML(statusLabel)} · ${escapeHTML(formatTimestamp(request.createdAt))}</small></div>${request.status === "pending" ? `<button class="alumni-withdraw-button" type="button" data-request-id="${escapeHTML(request.id)}" data-request-type="${isMentorship ? "mentorship" : "connection"}">Withdraw</button>` : ""}</article>`;
+    const statusLabel = alumniStatusLabel(request);
+    const message = typeof request.message === "string" && request.message.trim()
+      ? `<small class="alumni-request-message">“${escapeHTML(request.message)}”</small>`
+      : "";
+    return `<article class="alumni-request-row"><span class="alumni-request-icon" aria-hidden="true">${isMentorship ? "✦" : "↗"}</span><div class="alumni-request-copy"><strong>${label} request · ${escapeHTML(alumnus.name)}</strong><small>${escapeHTML(statusLabel)} · Saved in this browser · ${escapeHTML(formatAlumniRequestDate(request.createdAt))}</small>${message}</div>${request.status === "pending" ? `<button class="alumni-withdraw-button" type="button" data-request-id="${escapeHTML(request.id)}" data-request-type="${isMentorship ? "mentorship" : "connection"}">Remove</button>` : ""}</article>`;
   }).join("");
   if (signedIn && !requests.length) {
     $("#alumniRequestList").innerHTML = `<p class="alumni-request-empty">Your requests will appear here, along with their status.</p>`;
@@ -1579,8 +1585,7 @@ const openAlumniDetails = (alumnus) => {
   $("#alumniDetailBio").textContent = alumnus.bio;
   $("#alumniDetailSkills").innerHTML = alumnus.skills.map((skill) => `<span>${escapeHTML(skill)}</span>`).join("");
   const request = getAlumniConnection(alumnus.id);
-  const connected = request && request.status !== "pending";
-  $("#alumniDetailConnect").disabled = Boolean(connected);
+  $("#alumniDetailConnect").disabled = Boolean(request);
   $("#alumniDetailConnect").textContent = request ? alumniStatusLabel(request) : "Send connection request";
   $("#alumniDetailMentorship").disabled = Boolean(getPendingMentorship(alumnus.id));
   $("#alumniDetailMentorship").textContent = getPendingMentorship(alumnus.id) ? "Mentorship requested" : "Ask for mentorship";
@@ -1598,25 +1603,56 @@ const requestAlumniConnection = (alumniId) => {
   const existing = getAlumniConnection(alumniId);
   if (existing && existing.status === "pending") {
     if (!saveAlumniConnections(connections.filter((item) => item.id !== existing.id))) return;
-    toast(`Connection request withdrawn from ${alumnus.name}.`);
+    toast(`The local request for ${alumnus.name} was removed. It had not been delivered.`);
     renderAlumni();
+    renderPersonalDashboard();
     return;
   }
   if (existing) return;
+  selectedConnectionAlumniId = alumniId;
+  $("#connectionRequestForm").reset();
+  $("#connectionRequestStatus").textContent = "";
+  $("#connectionRequestSubtitle").textContent = `Add an optional message for ${alumnus.name}. This request will stay in this browser.`;
+  openModal($("#connectionRequestModal"));
+};
+
+const submitConnectionRequest = (message) => {
+  const alumnus = alumniById.get(selectedConnectionAlumniId);
+  if (!currentStudent || currentStudent.role !== "student") {
+    return showFormMessage($("#connectionRequestStatus"), "Log in with a student account to save a request.");
+  }
+  if (!alumnus) {
+    return showFormMessage($("#connectionRequestStatus"), "Choose a valid alumni profile and try again.");
+  }
+  if (message.length > 500) {
+    return showFormMessage($("#connectionRequestStatus"), "Keep your message under 500 characters.");
+  }
+  if (getAlumniConnection(alumnus.id)) {
+    return showFormMessage($("#connectionRequestStatus"), "A request for this alumnus already exists in this browser.");
+  }
   const request = {
     id: makeAlumniId("connection"),
-    alumniId,
+    alumniId: alumnus.id,
     studentId: getAlumniStudentId(),
     studentName: currentStudent.name,
+    message,
     type: "connection",
     status: "pending",
     createdAt: new Date().toISOString()
   };
-  if (!saveAlumniConnections([...connections, request])) return;
-  toast(`Connection request sent to ${alumnus.name}.`);
+  if (!saveAlumniConnections([...connections, request])) {
+    return showFormMessage($("#connectionRequestStatus"), "The request could not be saved in this browser. Try again.");
+  }
+  closeModal($("#connectionRequestModal"));
   renderAlumni();
   renderPersonalDashboard();
+  toast(`Request saved for ${alumnus.name} in this browser only; it has not been delivered.`);
 };
+
+$("#connectionRequestForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  submitConnectionRequest($("#connectionRequestMessage").value.trim());
+});
 
 const openMentorshipRequest = (alumniId) => {
   if (!requireStudent("ask an alum for mentorship")) return;
@@ -1682,7 +1718,7 @@ $("#mentorshipForm").addEventListener("submit", (event) => {
   closeModal($("#mentorshipModal"));
   renderAlumni();
   renderPersonalDashboard();
-  toast(`Mentorship request sent to ${alumnus.name}.`);
+  toast(`Mentorship request saved for ${alumnus.name} in this browser only; it has not been delivered.`);
 });
 
 $("#alumniAdviceForm").addEventListener("submit", (event) => {
@@ -1865,7 +1901,7 @@ const renderAdminDashboard = () => {
         <td><strong>${escapeHTML(alumnus.name)}</strong><small>${escapeHTML(alumnus.role)} · ${escapeHTML(alumnus.company)}</small></td>
         <td>${escapeHTML(request.message || "No message included")}</td>
         <td><span class="admin-status-pill">${escapeHTML(alumniStatusLabel(request))}</span></td>
-        <td>${escapeHTML(formatTimestamp(request.createdAt))}</td>
+        <td>${escapeHTML(formatAlumniRequestDate(request.createdAt))}</td>
       </tr>`;
   }).join("") : adminEmptyRow(6, "No alumni connection or mentorship requests are stored in this browser.");
 };
