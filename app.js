@@ -618,6 +618,9 @@ const legacyResourceFiles = [];
 let resources = (Array.isArray(storedResources) ? storedResources : seedResources).map((resource, index) => {
   const legacyFileData = typeof resource.fileData === "string" ? resource.fileData : "";
   const id = String(resource.id || `resource-${index}`);
+  const recordedUploadDate = resource.activityTimestamp === undefined
+    ? resource.uploadedAt || resource.createdAt || ""
+    : resource.activityTimestamp;
   if (legacyFileData) legacyResourceFiles.push({ id, fileName: resource.fileName || "study-resource", fileData: legacyFileData });
   return {
     ...resource,
@@ -630,6 +633,7 @@ let resources = (Array.isArray(storedResources) ? storedResources : seedResource
     description: String(resource.description || resource.details || ""),
     author: String(resource.author || "Campus student"),
     authorId: resource.authorId || null,
+    activityTimestamp: String(recordedUploadDate || ""),
     uploadedAt: resource.uploadedAt || resource.createdAt || new Date().toISOString(),
     fileId: resource.fileId || (legacyFileData ? id : ""),
     fileName: String(resource.fileName || ""),
@@ -1025,6 +1029,7 @@ $("#shareForm").addEventListener("submit", async (event) => {
     } else {
       const file = $("#shareFile").files[0];
       const resourceId = `resource-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const uploadedAt = new Date().toISOString();
       const resource = {
         id: resourceId,
         title,
@@ -1035,7 +1040,8 @@ $("#shareForm").addEventListener("submit", async (event) => {
         description: details,
         author: currentStudent ? currentStudent.name : "Campus admin (preview)",
         authorId: getStudentId(),
-        uploadedAt: new Date().toISOString(),
+        uploadedAt,
+        activityTimestamp: uploadedAt,
         fileId: resourceId,
         fileName: file.name,
         fileType: resourceFileExtension(file.name),
@@ -1499,7 +1505,6 @@ const renderAlumni = () => {
       && searchable.includes(query);
   });
   $("#alumniStatus").textContent = `${matches.length} alumni profile${matches.length === 1 ? "" : "s"}`;
-  $("#dashboardAlumniCount").textContent = `${alumniProfiles.length} alumni profiles`;
   $("#alumniEmpty").classList.toggle("hidden", matches.length > 0);
   $("#alumniGrid").innerHTML = matches.map((alumnus) => {
     const request = getAlumniConnection(alumnus.id);
@@ -1610,6 +1615,7 @@ const requestAlumniConnection = (alumniId) => {
   if (!saveAlumniConnections([...connections, request])) return;
   toast(`Connection request sent to ${alumnus.name}.`);
   renderAlumni();
+  renderPersonalDashboard();
 };
 
 const openMentorshipRequest = (alumniId) => {
@@ -1646,6 +1652,7 @@ $("#alumniRequestList").addEventListener("click", (event) => {
     if (!saveMentorshipRequests(mentorshipRequests.filter((item) => item.id !== request.id))) return;
   } else if (!saveAlumniConnections(connections.filter((item) => item.id !== request.id))) return;
   renderAlumni();
+  renderPersonalDashboard();
   toast("Your pending request was withdrawn.");
 });
 
@@ -1674,6 +1681,7 @@ $("#mentorshipForm").addEventListener("submit", (event) => {
   if (!saveMentorshipRequests([...mentorshipRequests, request])) return showFormMessage(status, "Your mentorship request could not be saved. Check browser storage and try again.");
   closeModal($("#mentorshipModal"));
   renderAlumni();
+  renderPersonalDashboard();
   toast(`Mentorship request sent to ${alumnus.name}.`);
 });
 
@@ -1705,20 +1713,71 @@ document.addEventListener("click", (event) => {
 const renderPersonalDashboard = () => {
   if (!currentStudent) return;
   const upcomingEvents = getUpcomingEvents();
-  $("#dashboardDiscussionCount").textContent = `${discussions.length} discussion${discussions.length === 1 ? "" : "s"}`;
-  $("#dashboardProjectCount").textContent = `${projects.length} project${projects.length === 1 ? "" : "s"}`;
-  $("#dashboardResourceCount").textContent = `${resources.length} resource${resources.length === 1 ? "" : "s"}`;
-  $("#dashboardEventCount").textContent = `${upcomingEvents.length} upcoming event${upcomingEvents.length === 1 ? "" : "s"}`;
+  const studentId = String(getStudentId() || "");
+  const sameStudent = (id) => String(id || "").toLowerCase() === studentId.toLowerCase();
+  const activity = [];
+  const addActivity = (kind, title, value, href, icon) => {
+    const timestamp = Date.parse(value);
+    if (!value || !Number.isFinite(timestamp)) return;
+    activity.push({ kind, title, timestamp, date: new Date(timestamp).toISOString(), href, icon });
+  };
 
-  const activity = [
-    ...discussions.map((post) => ({ kind: "Discussion", author: post.name, title: post.title, date: post.postedAt, href: "#community", icon: "◉" })),
-    ...projects.map((project, index) => ({ kind: "Project", author: project.author, title: project.title, date: project.createdAt || new Date(Date.now() - (index + 1) * 3600000).toISOString(), href: "#projects", icon: "✳" })),
-    ...resources.map((resource, index) => ({ kind: "Resource", author: resource.author, title: resource.title, date: resource.uploadedAt || resource.createdAt || new Date(Date.now() - (index + 1) * 7200000).toISOString(), href: "#resources", icon: "▤" }))
-  ].sort((first, second) => new Date(second.date) - new Date(first.date)).slice(0, 5);
+  $("#dashboardDiscussionCount").textContent = String(discussions.length);
+  $("#dashboardProjectCount").textContent = String(projects.length);
+  $("#dashboardResourceCount").textContent = String(resources.length);
+  $("#dashboardEventCount").textContent = String(upcomingEvents.length);
 
-  $("#dashboardActivity").innerHTML = activity.length
-    ? activity.map((item) => `<a class="dashboard-activity-item" href="${item.href}"><span class="activity-icon">${item.icon}</span><span class="activity-copy"><strong>${escapeHTML(item.kind)}: ${escapeHTML(item.title)}</strong><small>${escapeHTML(item.author)} · ${escapeHTML(formatTimestamp(item.date))}</small></span><span class="feature-arrow">↗</span></a>`).join("")
-    : `<p class="dashboard-activity-empty">There’s no activity just yet. Start a discussion or share a project to get things moving.</p>`;
+  discussions.forEach((post) => {
+    if (sameStudent(post.authorId)) addActivity("Discussion posted", post.title, post.postedAt, "#community", "◉");
+    (Array.isArray(post.comments) ? post.comments : [])
+      .filter((comment) => sameStudent(comment.authorId))
+      .forEach((comment) => addActivity("Comment added", post.title, comment.postedAt, "#community", "↩"));
+  });
+
+  projects.filter((project) => sameStudent(project.authorId)).forEach((project) => {
+    const updateTime = Date.parse(project.updatedAt);
+    const createTime = Date.parse(project.createdAt);
+    const wasUpdated = Number.isFinite(updateTime) && (!Number.isFinite(createTime) || updateTime > createTime);
+    addActivity(wasUpdated ? "Project updated" : "Project shared", project.title, wasUpdated ? project.updatedAt : project.createdAt, "#projects", "✳");
+  });
+
+  resources.filter((resource) => sameStudent(resource.authorId)).forEach((resource) => {
+    addActivity("Study material shared", resource.title, resource.activityTimestamp, "#resources", "▤");
+  });
+
+  connections.filter((request) => sameStudent(request.studentId)
+    && request.type !== "mentorship"
+    && !String(request.id || "").startsWith("legacy-"))
+    .forEach((request) => {
+      const alumnus = alumniById.get(request.alumniId);
+      if (alumnus) addActivity("Connection request sent", alumnus.name, request.createdAt, "#alumni", "↗");
+    });
+
+  mentorshipRequests.filter((request) => sameStudent(request.studentId))
+    .forEach((request) => {
+      const alumnus = alumniById.get(request.alumniId);
+      if (alumnus) addActivity("Mentorship request sent", alumnus.name, request.createdAt, "#alumni", "✦");
+    });
+
+  activity.sort((first, second) => second.timestamp - first.timestamp);
+  const recentActivity = activity.slice(0, 5);
+
+  $("#dashboardActivity").innerHTML = recentActivity.length
+    ? recentActivity.map((item) => `<a class="dashboard-activity-item" href="${item.href}"><span class="activity-icon" aria-hidden="true">${item.icon}</span><span class="activity-copy"><strong>${escapeHTML(item.kind)}: ${escapeHTML(item.title)}</strong><small>${escapeHTML(formatTimestamp(item.date))}</small></span><span class="feature-arrow" aria-hidden="true">↗</span></a>`).join("")
+    : `<p class="dashboard-activity-empty">Your recent discussions, projects, study materials, and alumni requests will appear here.</p>`;
+
+  const registeredIds = new Set(getRegisteredEventIds());
+  $("#dashboardUpcomingEvents").innerHTML = upcomingEvents.slice(0, 3).map((campusEvent) => {
+    const date = new Date(campusEvent.dateTime);
+    const month = new Intl.DateTimeFormat(undefined, { month: "short" }).format(date);
+    return `
+      <a class="dashboard-upcoming-item" href="#events">
+        <span class="dashboard-event-date"><strong>${escapeHTML(month)}</strong><b>${date.getDate()}</b></span>
+        <span class="dashboard-upcoming-copy"><strong>${escapeHTML(campusEvent.title)}</strong><small>${escapeHTML(formatEventDate(campusEvent.dateTime))} · ${escapeHTML(campusEvent.venue)}</small></span>
+        ${registeredIds.has(campusEvent.id) ? `<span class="dashboard-event-registered">Registered</span>` : `<span class="feature-arrow" aria-hidden="true">↗</span>`}
+      </a>`;
+  }).join("");
+  $("#dashboardUpcomingEmpty").classList.toggle("hidden", upcomingEvents.length > 0);
 };
 
 const adminEmptyRow = (columnCount, message) => `<tr><td class="admin-empty-cell" colspan="${columnCount}">${escapeHTML(message)}</td></tr>`;

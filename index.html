@@ -78,19 +78,31 @@
             <span class="profile-status"><i></i> STUDENT PROFILE</span>
           </section>
 
-          <div class="dashboard-section-heading"><div><p class="eyebrow">YOUR CAMPUS AT A GLANCE</p><h2>Explore your community</h2></div></div>
+          <section class="dashboard-metric-grid" aria-label="Campus totals">
+            <article class="dashboard-metric-card"><span class="dashboard-metric-icon metric-discussions" aria-hidden="true">◉</span><div><p>Total discussions</p><strong id="dashboardDiscussionCount">0</strong><small>Across campus</small></div></article>
+            <article class="dashboard-metric-card"><span class="dashboard-metric-icon metric-projects" aria-hidden="true">✳</span><div><p>Shared projects</p><strong id="dashboardProjectCount">0</strong><small>Student projects</small></div></article>
+            <article class="dashboard-metric-card"><span class="dashboard-metric-icon metric-resources" aria-hidden="true">▤</span><div><p>Available study materials</p><strong id="dashboardResourceCount">0</strong><small>Campus learning resources</small></div></article>
+            <article class="dashboard-metric-card"><span class="dashboard-metric-icon metric-events" aria-hidden="true">◷</span><div><p>Upcoming events</p><strong id="dashboardEventCount">0</strong><small>Open for registration</small></div></article>
+          </section>
+
+          <div class="dashboard-section-heading"><div><p class="eyebrow">JUMP BACK IN</p><h2>Quick access</h2></div></div>
           <div class="dashboard-feature-grid">
-            <a class="dashboard-feature-card feature-community" href="#community"><span class="feature-icon">◉</span><span class="feature-card-copy"><strong>Community Discussions</strong><small>Join conversations and share ideas</small><b id="dashboardDiscussionCount">0 discussions</b></span><span class="feature-arrow">↗</span></a>
-            <a class="dashboard-feature-card feature-projects" href="#projects"><span class="feature-icon">✳</span><span class="feature-card-copy"><strong>Project Sharing</strong><small>Discover what students are building</small><b id="dashboardProjectCount">0 projects</b></span><span class="feature-arrow">↗</span></a>
-            <a class="dashboard-feature-card feature-resources" href="#resources"><span class="feature-icon">▤</span><span class="feature-card-copy"><strong>Study Resources</strong><small>Find notes and study materials</small><b id="dashboardResourceCount">0 resources</b></span><span class="feature-arrow">↗</span></a>
-            <a class="dashboard-feature-card feature-events" href="#events"><span class="feature-icon">◷</span><span class="feature-card-copy"><strong>Upcoming Events</strong><small>Find your next campus moment</small><b id="dashboardEventCount">0 events</b></span><span class="feature-arrow">↗</span></a>
-            <a class="dashboard-feature-card feature-alumni" href="#alumni"><span class="feature-icon">↗</span><span class="feature-card-copy"><strong>Alumni Connect</strong><small>Meet graduates ready to help</small><b id="dashboardAlumniCount">0 alumni profiles</b></span><span class="feature-arrow">↗</span></a>
+            <a class="dashboard-feature-card feature-community" href="#community"><span class="feature-icon">◉</span><span class="feature-card-copy"><strong>Discussion Forum</strong><small>Ask questions and join conversations</small></span><span class="feature-arrow">↗</span></a>
+            <a class="dashboard-feature-card feature-projects" href="#projects"><span class="feature-icon">✳</span><span class="feature-card-copy"><strong>Project Sharing</strong><small>Explore what students are building</small></span><span class="feature-arrow">↗</span></a>
+            <a class="dashboard-feature-card feature-resources" href="#resources"><span class="feature-icon">▤</span><span class="feature-card-copy"><strong>Study Materials</strong><small>Browse notes and learning resources</small></span><span class="feature-arrow">↗</span></a>
+            <a class="dashboard-feature-card feature-events" href="#events"><span class="feature-icon">◷</span><span class="feature-card-copy"><strong>Events</strong><small>See what’s happening on campus</small></span><span class="feature-arrow">↗</span></a>
+            <a class="dashboard-feature-card feature-alumni" href="#alumni"><span class="feature-icon">↗</span><span class="feature-card-copy"><strong>Alumni Connect</strong><small>Reach out to campus graduates</small></span><span class="feature-arrow">↗</span></a>
           </div>
 
           <div class="dashboard-lower-grid">
             <section class="dashboard-activity-card" aria-labelledby="dashboardActivityTitle">
-              <div class="dashboard-section-heading"><div><p class="eyebrow">FRESH FROM CAMPUS</p><h2 id="dashboardActivityTitle">Recent activity</h2></div><a href="#community">See community →</a></div>
+              <div class="dashboard-section-heading"><div><p class="eyebrow">YOUR CONTRIBUTIONS</p><h2 id="dashboardActivityTitle">Recent activity</h2></div><a href="#community">Open community →</a></div>
               <div class="dashboard-activity-list" id="dashboardActivity" aria-live="polite"></div>
+            </section>
+            <section class="dashboard-events-card" aria-labelledby="dashboardUpcomingTitle">
+              <div class="dashboard-section-heading"><div><p class="eyebrow">DON’T MISS OUT</p><h2 id="dashboardUpcomingTitle">Upcoming events</h2></div><a href="#events">All events →</a></div>
+              <div class="dashboard-upcoming-list" id="dashboardUpcomingEvents" aria-live="polite"></div>
+              <p class="dashboard-upcoming-empty hidden" id="dashboardUpcomingEmpty">There are no upcoming events right now.</p>
             </section>
             <section class="dashboard-quick-card" aria-labelledby="dashboardQuickTitle">
               <p class="eyebrow">MAKE SOMETHING HAPPEN</p><h2 id="dashboardQuickTitle">Quick actions</h2>
